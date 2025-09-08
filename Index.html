@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <title>Mini Prijschecker</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/quagga/0.12.1/quagga.min.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; padding: 20px; background:#f9f9f9; }
+    h1 { font-size: 2em; color:#333; }
+    #scanner-container { width: 100%; max-width: 400px; margin: 0 auto; }
+    #result { font-size: 2.5em; margin-top: 30px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>📱 Mini Prijschecker</h1>
+  <p>Houd de camera op de barcode:</p>
+  <div id="scanner-container"></div>
+  <div id="result"></div>
+
+  <script>
+    // Jouw productenlijst
+    const producten = {
+      "123456": { naam: "Banaan", prijs: "€0,75" },
+      "234567": { naam: "Chocola", prijs: "€1,20" },
+      "345678": { naam: "Melk", prijs: "€0,99" }
+    };
+
+    // QuaggaJS initialisatie
+    Quagga.init({
+      inputStream: {
+        name: "Live",
+        type: "LiveStream",
+        target: document.querySelector('#scanner-container'),
+        constraints: { facingMode: "environment" } // Achtercamera
+      },
+      decoder: {
+        readers: ["code_128_reader","ean_reader","ean_8_reader"] // 1D barcodes
+      }
+    }, function(err) {
+      if(err){ console.error(err); return; }
+      Quagga.start();
+    });
+
+    // Barcode gedetecteerd
+    Quagga.onDetected(function(data) {
+      const code = data.codeResult.code;
+      if(producten[code]){
+        document.getElementById('result').innerHTML = 
+          producten[code].naam + " - " + producten[code].prijs;
+        document.getElementById('result').style.color = "green";
+      } else {
+        document.getElementById('result').innerHTML = "❌ Onbekend product";
+        document.getElementById('result').style.color = "red";
+      }
+    });
+  </script>
+</body>
+</html>
